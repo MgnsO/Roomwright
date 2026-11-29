@@ -1,0 +1,60 @@
+ROOMWRIGHT - COMMAND HELP
+
+N / E / S / W
+    Go north, east, south or west through a connected passage.
+
+BACK
+    Return to the room you just came from, even in darkness.
+    Repeating BACK takes you between the last two rooms.
+
+LOOK
+    Show the current room, its exits and visible items if there is enough light.
+
+EXAMINE <item>
+    Describe a visible item in the room or an item you are carrying.
+    Example: EXAMINE OLD RUGGED CHAIR
+
+PUSH <item>
+    Push an item aside within the room. Requires enough free hands.
+    Example: PUSH OLD RUGGED CHAIR
+
+LIFT <item>
+    Lift and move an item aside within the room. Requires enough free hands.
+    This may reveal something underneath. You are not left holding the item.
+    Example: LIFT RUG
+
+PICK <item>
+    Pick up a portable item and hold it in one or both hands.
+    Example: PICK LANTERN
+
+DROP <item>
+    Put an item you are holding down in the current room, freeing your hands.
+    Example: DROP LANTERN
+
+STORE <item>
+    Move a small item from your hands into your pockets.
+    Example: STORE KEY
+    Items in pockets can be examined, but cannot yet be taken out again.
+
+INVENTORY
+    Show what is in each hand and in your pockets.
+
+HELP
+    Show this command guide.
+
+QUIT
+    End the game.
+
+Commands are not case-sensitive. Use the full item name, including spaces.
+Blocked items must be freed before they can be moved or picked up.
+
+DARKNESS
+    Dark rooms hide their descriptions, exits and items without a light source.
+    Carry a lantern in a hand to see. A lantern on the floor also lights the room.
+    Lights in pockets do not count. Lanterns are always lit in this version.
+    In darkness, only BACK, LOOK, INVENTORY, HELP and QUIT are available.
+
+UNLOCK <N/E/S/W> WITH <key name>
+    Unlock a door using a matching key in your hands or pockets.
+    Example: UNLOCK E WITH KEY
+    Locked doors stop movement, including BACK. Unlocking does not move you.
