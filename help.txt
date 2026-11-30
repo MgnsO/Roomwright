@@ -58,3 +58,13 @@ UNLOCK <N/E/S/W> WITH <key name>
     Unlock a door using a matching key in your hands or pockets.
     Example: UNLOCK E WITH KEY
     Locked doors stop movement, including BACK. Unlocking does not move you.
+
+INPUT SHORTCUTS (in a terminal)
+    Up / Down: browse commands entered during this session.
+    Tab: complete a command or a visible item name, ignoring letter case.
+    Example: pick la + Tab becomes PICK LANTERN.
+    With multiple matches, Tab completes their common beginning;
+    press Tab again to list alternatives, or type more letters.
+    Hidden items and items in unlit rooms are not suggested.
+    History is not saved to disk. In PyCharm, use the Terminal if the Run
+    window does not support these shortcuts.

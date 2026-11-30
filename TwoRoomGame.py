@@ -1,4 +1,5 @@
 from pathlib import Path
+from command_input import CommandInput
 from item import Key
 from directions import MOVEMENT
 from games import the_two_room_cootage
@@ -110,6 +111,8 @@ def handle_command(player, world, command):
                 print("There is no connected passage in that direction.")
         else:
             enter_room(player, target)
+            if target.is_ending:
+                print("\nCongratulations! You have completed the adventure.")
     elif action == "UNLOCK":
         direction, separator, key_name = name.partition(" WITH ")
         if not separator or direction not in MOVEMENT or not key_name.strip():
@@ -178,8 +181,15 @@ def handle_command(player, world, command):
 def main():
     player, world = the_two_room_cootage()
     show_room(player)
-    while handle_command(player, world, input("Action (help for help)?: ")):
-        pass
+    with CommandInput(player, world, can_see) as command_input:
+        while True:
+            try:
+                command = command_input.read("Action (help for help)?: ")
+            except (EOFError, KeyboardInterrupt):
+                print("\nGoodbye!")
+                break
+            if not handle_command(player, world, command):
+                break
 
 
 if __name__ == "__main__":

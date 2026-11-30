@@ -11,6 +11,7 @@ class Room:
         self.items = []
         self.openings = openings
         self.doors = {}
+        self.is_ending = False
 
     @property
     def openings(self):

@@ -33,3 +33,4 @@ class Key(Item):
 
 # Compatibility with earlier code.
 key = Key
+
