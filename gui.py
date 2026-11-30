@@ -6,6 +6,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
+from PIL import Image, ImageOps, ImageTk
 
 from TwoRoomGame import handle_command, can_see, show_room
 from games import the_two_room_cootage
@@ -16,26 +17,32 @@ class GameWindow:
     def __init__(self, root):
         self.root = root
         root.title("Roomwright — The cottage")
-        root.geometry("820x620")
-        root.minsize(560, 400)
+        root.geometry("900x850")
+        root.minsize(560, 620)
         frame = ttk.Frame(root, padding=16)
         frame.pack(fill="both", expand=True)
         frame.columnconfigure(0, weight=1)
-        frame.rowconfigure(1, weight=1)
+        frame.rowconfigure(2, weight=1)
         self.help_window = None
         header = ttk.Frame(frame)
         header.grid(row=0, column=0, sticky="ew", pady=(0, 12))
         ttk.Label(header, text="ROOMWRIGHT", font=("Helvetica", 19, "bold")).pack(side="left")
         ttk.Button(header, text="New game", command=self.new_game).pack(side="right")
         ttk.Button(header, text="Help", command=self.show_help).pack(side="right", padx=8)
+        self.image_source = None
+        self.image_display = None
+        self.image_key = None
+        self.image_area = tk.Canvas(frame, height=260, background="#111820", highlightthickness=0)
+        self.image_area.grid(row=1, column=0, sticky="ew", pady=(0, 10))
+        self.image_area.bind("<Configure>", self.draw_room_image)
         self.output = ScrolledText(frame, wrap="word", state="disabled", font=("Helvetica", 14),
                                    background="#17202a", foreground="#f0eadc",
                                    padx=16, pady=14, spacing3=6)
-        self.output.grid(row=1, column=0, sticky="nsew")
+        self.output.grid(row=2, column=0, sticky="nsew")
         self.output.tag_configure("command", foreground="#e8b866")
-        ttk.Label(frame, text="Enter: send    ↑ / ↓: history    Tab: complete", padding=(0, 10)).grid(row=2, column=0, sticky="w")
+        ttk.Label(frame, text="Enter: send    ↑ / ↓: history    Tab: complete", padding=(0, 10)).grid(row=3, column=0, sticky="w")
         bottom = ttk.Frame(frame)
-        bottom.grid(row=3, column=0, sticky="ew")
+        bottom.grid(row=4, column=0, sticky="ew")
         self.entry = ttk.Entry(bottom, font=("Helvetica", 14))
         self.entry.pack(side="left", fill="x", expand=True)
         self.send = ttk.Button(bottom, text="Send", command=self.submit)
@@ -45,6 +52,41 @@ class GameWindow:
         self.entry.bind("<Down>", lambda event: self.browse_history(1))
         self.entry.bind("<Tab>", self.complete)
         self.new_game()
+
+    def update_room_image(self):
+        room = self.player.current_room
+        visible = can_see(self.player)
+        key = (room.coordinate, room.image_path, visible)
+        if key == self.image_key:
+            return
+        self.image_key = key
+        self.image_source = None
+        self.image_message = "It is pitch black." if not visible else "No room image available."
+        if visible and room.image_path:
+            path = Path(room.image_path)
+            if not path.is_absolute():
+                path = Path(__file__).parent / path
+            try:
+                with Image.open(path) as source:
+                    self.image_source = ImageOps.exif_transpose(source).convert("RGBA")
+            except (tk.TclError, OSError, ValueError, Image.DecompressionBombError):
+                self.image_message = "Room image could not be loaded."
+        self.draw_room_image()
+
+    def draw_room_image(self, event=None):
+        self.image_area.delete("all")
+        width = max(1, self.image_area.winfo_width())
+        height = max(1, self.image_area.winfo_height())
+        if self.image_source is None:
+            self.image_display = None
+            self.image_area.create_text(width / 2, height / 2,
+                                        text=getattr(self, "image_message", ""),
+                                        fill="#cfc6b5", font=("Helvetica", 14))
+            return
+        # Fit without cropping or stretching, preserving the original image.
+        preview = ImageOps.contain(self.image_source, (width, height), Image.Resampling.LANCZOS)
+        self.image_display = ImageTk.PhotoImage(preview, master=self.root)
+        self.image_area.create_image(width / 2, height / 2, image=self.image_display)
 
     def show_help(self):
         if self.help_window is not None and self.help_window.winfo_exists():
@@ -105,6 +147,8 @@ class GameWindow:
         self.set_entry("")
         self.write("The cottage\nType HELP for commands.\n\n")
         self.capture(show_room, self.player)
+        self.image_key = None
+        self.update_room_image()
         self.root.after_idle(self.entry.focus_set)
 
     def set_entry(self, text):
@@ -129,6 +173,7 @@ class GameWindow:
         self.set_entry("")
         self.write("\n> " + text + "\n", "command")
         self.running = self.capture(handle_command, self.player, self.world, text)
+        self.update_room_image()
         if not self.running:
             self.write("\nGame ended. Choose New game to play again.\n")
             self.entry.configure(state="disabled")

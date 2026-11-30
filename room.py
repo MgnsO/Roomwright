@@ -7,6 +7,7 @@ class Room:
         self.name = name
         self.coordinate = (row, column, level)
         self.description = ""
+        self.image_path = None
         self.dark = False
         self.items = []
         self.openings = openings

@@ -11,10 +11,15 @@ def the_two_room_cootage():
     main_room = Room("Main room", 2, 0, 0, [2, 3])
 
 
+    outside.image_path = "assets/rooms/outside.png"
+    hallway.image_path = "assets/rooms/hallway.png"
+    main_room.image_path = "assets/rooms/main_room.png"
+
     # The locked room
     the_locked_room = Room("The locked room", 2, 1, 0, [4])
     the_locked_room.description = "You enter a quiet room beyond the locked door. The room is filled with gold, and a princess awaits you. You will live happily ever after."
     the_locked_room.is_ending = True
+    the_locked_room.image_path = "assets/rooms/treasure_room.png"
     locked_door = Door(key_id="side_room")
     main_room.doors[2] = locked_door
     the_locked_room.doors[4] = locked_door
